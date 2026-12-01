@@ -18,6 +18,49 @@ class User(db.Model):
     email = db.Column(db.String(100),unique =True,nullable = False)
     password_hash =db.Column(db.String(255),nullable = False)
 
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method =="POST":
+        username = request.form["username"]
+        email = request.form["email"]
+        password = request.form["password"]
+        existing_user = User.query.filter_by(email=email).first()
+        if existing_user:
+           flash("Email already registered. Please log in.", "warning")
+           return redirect(url_for("login"))
+        password_hash = bcrypt.generate_password_hash(password).decode("utf-8") 
+        user = User(username=username, email=email, password_hash=password_hash)
+        db.session.add(user)
+        db.session.commit()
+        flash("Registration successful! Please log in.", "success")
+        return redirect(url_for("login"))
+    
+           
+    return render_template("register.html")
+
+@app.route("/login", methods=["GET","POST"]) 
+def login():
+    if request.method =="POST":
+        email = request.form["email"]
+        password = request.form["password"]
+        existing_user = User.query.filter_by(email=email).first()
+        if not existing_user:
+            flash("Email is not registered. Please register first.", "warning")
+            return redirect(url_for("register"))
+        else:
+            password_match = bcrypt.check_password_hash(existing_user.password_hash, password) 
+            if password_match:
+                session["user_id"] = existing_user.id
+                return redirect(url_for("home"))
+            else:
+                 flash("password is incorrect. Please try again.", "warning")
+                 return redirect(url_for("login"))
+                 
+    return render_template("login.html")
+    
+
+    
+    
 
 @app.route("/")
 def home():
