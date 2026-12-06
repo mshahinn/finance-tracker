@@ -18,6 +18,16 @@ class User(db.Model):
     email = db.Column(db.String(100),unique =True,nullable = False)
     password_hash =db.Column(db.String(255),nullable = False)
 
+class Transaction(db.Model):
+    __tablename__ = "transactions"
+    id = db.Column(db.Integer,primary_key = True)
+    amount = db.Column(db.Float,nullable = False)
+    type = db.Column(db.String(50),nullable = False)
+    category = db.Column(db.String(50),nullable = False)
+    date = db.Column(db.Date,nullable = False)
+    note = db.Column(db.String(100))
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method =="POST":

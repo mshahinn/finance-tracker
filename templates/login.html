@@ -4,6 +4,9 @@
         <title>Login</title>
     </head>
     <body>
+        {% for message in get_flashed_messages() %}
+         <p> {{ message }}</p> 
+        {% endfor %}
         <form action="/login" method="post">
             <input type ="email" name="email" placeholder="Enter your Email">
             <input type ="password" name="password" placeholder="Enter your password">
